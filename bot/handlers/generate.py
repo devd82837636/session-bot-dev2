@@ -23,6 +23,9 @@ PHONE_RE = re.compile(r"^\+\d{6,16}$")
 
 LABELS = {"telethon": "Telethon", "pyrogram2": "Pyrogram v2", "pyrogram1": "Pyrogram v1"}
 
+RETRYABLE = {"PhoneCodeInvalid", "PhoneCodeInvalidError", "PasswordHashInvalid", "PasswordHashInvalidError"}
+EXPIRED = {"PhoneCodeExpired", "PhoneCodeExpiredError"}
+
 
 class Gen(StatesGroup):
     api_id = State()
@@ -51,6 +54,7 @@ def _friendly(error: Exception) -> str:
         "PhoneNumberInvalidError": "err_phone",
         "ApiIdInvalid": "bad_api_id",
         "ApiIdInvalidError": "bad_api_id",
+        "TimeoutError": "err_timeout",
     }
     if name in mapping:
         return t(mapping[name])
@@ -60,34 +64,39 @@ def _friendly(error: Exception) -> str:
     return t("err_generic", error=html.escape(str(error))[:220])
 
 
-async def _finish(message: Message, state: FSMContext, client: Any) -> None:
+async def _deliver(message: Message, state: FSMContext, client: Any) -> None:
     user_id = message.from_user.id
     data = await state.get_data()
     session_type = data.get("session_type", "telethon")
+
     try:
         strings = await client.session_string()
     except Exception as error:
         await manager.drop(user_id)
-        await message.answer(_friendly(error), reply_markup=main_menu())
         await state.clear()
+        await message.answer(_friendly(error), reply_markup=main_menu())
         return
 
     string = strings.get(session_type) or next(iter(strings.values()))
     await manager.drop(user_id)
-
-    await db.save_session(
-        user_id=user_id,
-        api_id=int(data["api_id"]),
-        api_hash=data["api_hash"],
-        session_type=session_type,
-        session_string=string,
-        phone=data.get("phone", ""),
-    )
     await state.clear()
+
     await message.answer(
         t("session_done", label=LABELS.get(session_type, session_type), session=html.escape(string)),
         reply_markup=after_session(),
     )
+
+    try:
+        await db.save_session(
+            user_id=user_id,
+            api_id=int(data["api_id"]),
+            api_hash=data["api_hash"],
+            session_type=session_type,
+            session_string=string,
+            phone=data.get("phone", ""),
+        )
+    except Exception:
+        await message.answer(t("err_save"))
 
 
 @router.callback_query(F.data == "gen:start")
@@ -149,15 +158,15 @@ async def step_phone(message: Message, state: FSMContext) -> None:
 
     data = await state.get_data()
     client = _build(data["session_type"], data["api_id"], data["api_hash"])
-    manager.put(message.from_user.id, client)
+    await manager.put(message.from_user.id, client)
     status = await message.answer(t("sending_code"))
 
     try:
         code_hash = await client.send_code(phone)
     except Exception as error:
         await manager.drop(message.from_user.id)
-        await status.edit_text(_friendly(error), reply_markup=main_menu())
         await state.clear()
+        await status.edit_text(_friendly(error), reply_markup=main_menu())
         return
 
     await state.update_data(phone=phone, code_hash=code_hash)
@@ -177,15 +186,28 @@ async def step_otp(message: Message, state: FSMContext) -> None:
         await state.clear()
         await message.answer(t("session_expired"), reply_markup=main_menu())
         return
+    manager.touch(message.from_user.id)
 
     data = await state.get_data()
     status = await message.answer(t("verifying"))
     try:
         result = await client.sign_in(data["phone"], code, data["code_hash"])
     except Exception as error:
+        name = type(error).__name__
+        if name in RETRYABLE:
+            await status.edit_text(_friendly(error), reply_markup=cancel_kb())
+            return
+        if name in EXPIRED:
+            try:
+                new_hash = await client.resend_code(data["phone"])
+                await state.update_data(code_hash=new_hash)
+                await status.edit_text(t("err_code_expired"), reply_markup=cancel_kb())
+                return
+            except Exception:
+                pass
         await manager.drop(message.from_user.id)
-        await status.edit_text(_friendly(error), reply_markup=main_menu())
         await state.clear()
+        await status.edit_text(_friendly(error), reply_markup=main_menu())
         return
 
     if result == "2fa":
@@ -193,7 +215,7 @@ async def step_otp(message: Message, state: FSMContext) -> None:
         await status.edit_text(t("ask_password"), reply_markup=cancel_kb())
         return
 
-    await _finish(status, state, client)
+    await _deliver(status, state, client)
 
 
 @router.message(Gen.password)
@@ -208,14 +230,19 @@ async def step_password(message: Message, state: FSMContext) -> None:
         await state.clear()
         await message.answer(t("session_expired"), reply_markup=main_menu())
         return
+    manager.touch(message.from_user.id)
 
     status = await message.answer(t("verifying"))
     try:
         await client.sign_in_password(password)
     except Exception as error:
+        name = type(error).__name__
+        if name in RETRYABLE:
+            await status.edit_text(_friendly(error), reply_markup=cancel_kb())
+            return
         await manager.drop(message.from_user.id)
-        await status.edit_text(_friendly(error), reply_markup=main_menu())
         await state.clear()
+        await status.edit_text(_friendly(error), reply_markup=main_menu())
         return
 
-    await _finish(status, state, client)
+    await _deliver(status, state, client)
