@@ -7,13 +7,17 @@ from aiogram.types import Message
 from .. import database as db
 from ..config import VERSION
 from ..i18n import t
-from ..utils import uptime
+from ..utils import is_admin, uptime
 
 router = Router(name="status")
 
 
 @router.message(Command("status"))
 async def cmd_status(message: Message, lang: str) -> None:
+    if not await is_admin(message.from_user.id):
+        await message.answer("⛔ admin only")
+        return
+
     try:
         await db.db().command("ping")
         db_ok = "up"
