@@ -9,7 +9,8 @@ ACTIVE: Dict[int, tuple[float, Any]] = {}
 TTL = config.session_ttl_minutes * 60
 
 
-def put(user_id: int, client: Any) -> None:
+async def put(user_id: int, client: Any) -> None:
+    await drop(user_id)
     ACTIVE[user_id] = (time.time(), client)
 
 
@@ -20,7 +21,7 @@ def get(user_id: int) -> Optional[Any]:
     created, client = item
     if time.time() - created > TTL:
         ACTIVE.pop(user_id, None)
-        return None
+        return client
     return client
 
 
