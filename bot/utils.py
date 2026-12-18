@@ -12,21 +12,17 @@ from .config import VERSION, config
 START_TS = time.time()
 
 
-def is_owner(user_id: int) -> bool:
+async def is_owner(user_id: int) -> bool:
     return user_id in config.admin_ids
 
 
 async def is_admin(user_id: int) -> bool:
-    if is_owner(user_id):
+    if await is_owner(user_id):
         return True
-    mods = (await _mods()).get("mods") or []
-    return user_id in mods
-
-
-async def _mods() -> Dict[str, Any]:
     from . import database as db
 
-    return await db.get_settings()
+    mods = (await db.get_settings()).get("mods") or []
+    return user_id in mods
 
 
 def esc(value: Any) -> str:
