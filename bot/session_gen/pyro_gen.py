@@ -6,13 +6,15 @@ from typing import Dict
 
 from pyrogram import Client
 from pyrogram.errors import SessionPasswordNeeded
-from pyrogram.storage import StringSession
+
+V2_FORMAT = ">BI?256sQ?"
+V1_FORMAT = ">B?256sI?"
 
 
 class PyroGen:
     def __init__(self, api_id: int, api_hash: str) -> None:
         self.client = Client(
-            ":memory:",
+            name=":memory:",
             api_id=int(api_id),
             api_hash=api_hash,
             in_memory=True,
@@ -41,9 +43,10 @@ class PyroGen:
 
     async def session_string(self) -> Dict[str, str]:
         v2 = await self.client.export_session_string()
-        parsed = StringSession(v2)
+        raw = base64.urlsafe_b64decode(v2 + "=" * (-len(v2) % 4))
+        dc_id, api_id, test_mode, auth_key, user_id, is_bot = struct.unpack(V2_FORMAT, raw)
         v1 = base64.urlsafe_b64encode(
-            struct.pack(">BI?256s", parsed.dc_id, parsed.api_id, parsed.test_mode, parsed.auth_key)
+            struct.pack(V1_FORMAT, dc_id, test_mode, auth_key, user_id, is_bot)
         ).decode().rstrip("=")
         return {"pyrogram2": v2, "pyrogram1": v1}
 
