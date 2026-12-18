@@ -48,6 +48,8 @@ TEXTS: dict[str, str] = {
     "err_code_expired": "❌ OTP expire ho gaya. /cancel karke dobara try karo.",
     "err_2fa": "❌ 2FA password galat hai. Dobara bhejo.",
     "err_phone": "❌ Ye phone number invalid hai.",
+    "err_timeout": "❌ Telegram ne time out kar diya. Dobara try karo ya /cancel.",
+    "err_save": "⚠️ Session ban gaya par DB me save nahi hua. Session copy karke rakho.",
     "err_flood": "⏳ Flood wait {seconds}s. Thodi der baad try karo.",
     "session_expired": "⌛ Session expire ho gaya (ya bot restart hua). /start se dobara shuru karo.",
     "cancelled": "✅ Cancel ho gaya.\n\n/start se naya session bana sakte ho.",
