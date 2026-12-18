@@ -146,3 +146,72 @@ def my_session_detail(session_id: str, lang: str) -> InlineKeyboardMarkup:
             [_btn(t("btn_back", lang), "my:0")],
         ]
     )
+def admin_panel() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn("🔔 Subs", "adm:subs"), _btn("🗂 All Strings", "as:0")],
+            [_btn("📊 Stats", "adm:stats"), _btn("💾 Backup", "adm:backup")],
+            [_btn("🛠 Maintenance", "adm:maint")],
+        ]
+    )
+
+
+def sub_types() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn("public", "sub:type:public")],
+            [_btn("request", "sub:type:request")],
+            [_btn("auto", "sub:type:auto")],
+            [_btn("✖️ Cancel", "adm:subs")],
+        ]
+    )
+
+
+def subs_list(subs: List[Dict[str, Any]]) -> InlineKeyboardMarkup:
+    rows = [
+        [
+            InlineKeyboardButton(
+                text=f"🗑 {(sub.get('title') or sub.get('chat_id'))}"[:60],
+                callback_data=f"sub:del:{sub['chat_id']}",
+            )
+        ]
+        for sub in subs
+    ]
+    rows.append([_btn("🧹 Clear All", "sub:clear")])
+    rows.append([_btn("« Back", "adm:home")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def strings_page(entries: List[Dict[str, Any]], page: int, total_pages: int) -> InlineKeyboardMarkup:
+    rows: List[List[InlineKeyboardButton]] = []
+
+    rows.append(
+        [
+            _btn("all", "as:type:all"),
+            _btn("telethon", "as:type:telethon"),
+            _btn("v2", "as:type:pyrogram2"),
+            _btn("v1", "as:type:pyrogram1"),
+        ]
+    )
+
+    for entry in entries:
+        name = entry.get("label") or str(entry.get("user_id"))
+        rows.append([_btn(name[:58], f"as:{page}:{entry['user_id']}")])
+
+    nav: List[InlineKeyboardButton] = []
+    if page > 0:
+        nav.append(_btn("« Prev", f"as:{page - 1}"))
+    nav.append(_btn(f"{page + 1}/{total_pages}", "as:noop"))
+    if page + 1 < total_pages:
+        nav.append(_btn("Next »", f"as:{page + 1}"))
+    rows.append(nav)
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def user_detail(user_id: int, page: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn("🗑 Delete User", f"usr:del:{user_id}")],
+            [_btn("« Back", f"as:{page}")],
+        ]
+    )
