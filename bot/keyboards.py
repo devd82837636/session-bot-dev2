@@ -4,131 +4,145 @@ from typing import Any, Dict, List
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+from .i18n import available, native_name
 
-def main_menu() -> InlineKeyboardMarkup:
-    from .texts import t
+
+def _btn(text: str, data: str) -> InlineKeyboardButton:
+    return InlineKeyboardButton(text=text, callback_data=data)
+
+
+def main_menu(lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
 
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=t("menu_generate"), callback_data="gen:start")],
-            [
-                InlineKeyboardButton(text=t("menu_help"), callback_data="menu:help"),
-                InlineKeyboardButton(text=t("menu_about"), callback_data="menu:about"),
-            ],
+            [_btn(t("btn_generate", lang), "gen:start")],
+            [_btn(t("btn_mysessions", lang), "my:0"), _btn(t("btn_lang", lang), "lang:0")],
+            [_btn(t("btn_help", lang), "menu:help"), _btn(t("btn_about", lang), "menu:about")],
         ]
     )
 
 
-def back_menu() -> InlineKeyboardMarkup:
-    from .texts import t
+def info_menu(lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
 
-    return InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text=t("back_btn"), callback_data="menu:home")]]
-    )
-
-
-def cancel_kb() -> InlineKeyboardMarkup:
-    from .texts import t
-
-    return InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text=t("cancel_btn"), callback_data="gen:cancel")]]
-    )
-
-
-def session_types() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Telethon", callback_data="gen:type:telethon")],
-            [InlineKeyboardButton(text="Pyrogram v2", callback_data="gen:type:pyrogram2")],
-            [InlineKeyboardButton(text="Pyrogram v1", callback_data="gen:type:pyrogram1")],
-            [InlineKeyboardButton(text="✖️ Cancel", callback_data="gen:cancel")],
+            [_btn(t("btn_terms", lang), "menu:terms"), _btn(t("btn_privacy", lang), "menu:privacy")],
+            [_btn(t("btn_back", lang), "menu:home")],
         ]
     )
 
 
-def after_session() -> InlineKeyboardMarkup:
+def back_menu(lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    return InlineKeyboardMarkup(inline_keyboard=[[_btn(t("btn_back", lang), "menu:home")]])
+
+
+def cancel_kb(lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    return InlineKeyboardMarkup(inline_keyboard=[[_btn(t("btn_cancel", lang), "gen:cancel")]])
+
+
+def otp_kb(lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="🔁 New Session", callback_data="gen:start")],
-            [InlineKeyboardButton(text="🏠 Menu", callback_data="menu:home")],
+            [_btn(t("btn_resend", lang), "gen:resend")],
+            [_btn(t("btn_cancel", lang), "gen:cancel")],
         ]
     )
 
 
-def force_sub(subs: List[Dict[str, Any]]) -> InlineKeyboardMarkup:
+def session_types(lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn("Telethon", "gen:type:telethon")],
+            [_btn("Pyrogram v2", "gen:type:pyrogram2")],
+            [_btn("Pyrogram v1", "gen:type:pyrogram1")],
+            [_btn(t("btn_cancel", lang), "gen:cancel")],
+        ]
+    )
+
+
+def after_session(lang: str, session_id: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn(t("btn_download", lang), f"dl:{session_id}")],
+            [_btn(t("btn_generate", lang), "gen:start"), _btn(t("btn_mysessions", lang), "my:0")],
+        ]
+    )
+
+
+def force_sub(subs: List[Dict[str, Any]], lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
     rows: List[List[InlineKeyboardButton]] = []
     for sub in subs:
         label = sub.get("title") or str(sub.get("chat_id"))
-        rows.append([InlineKeyboardButton(text=f"➡️ Join {label}"[:60], url=sub.get("link") or "https://t.me/")])
-    rows.append([InlineKeyboardButton(text="✅ Verify", callback_data="vsub:check")])
+        rows.append([InlineKeyboardButton(text=f"➡️ {label}"[:60], url=sub.get("link") or "https://t.me/")])
+    rows.append([_btn(t("force_sub_ok", lang), "vsub:check")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def admin_panel() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="🔔 Subs", callback_data="adm:subs"),
-                InlineKeyboardButton(text="🗂 All Strings", callback_data="as:0"),
-            ],
-            [
-                InlineKeyboardButton(text="📊 Stats", callback_data="adm:stats"),
-                InlineKeyboardButton(text="💾 Backup", callback_data="adm:backup"),
-            ],
-            [
-                InlineKeyboardButton(text="🛠 Maintenance", callback_data="adm:maint"),
-            ],
-        ]
-    )
+def langs(current: str, page: int = 0, per_page: int = 5) -> InlineKeyboardMarkup:
+    from .i18n import t
 
-
-def sub_types() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="public", callback_data="sub:type:public")],
-            [InlineKeyboardButton(text="request", callback_data="sub:type:request")],
-            [InlineKeyboardButton(text="auto", callback_data="sub:type:auto")],
-            [InlineKeyboardButton(text="✖️ Cancel", callback_data="adm:subs")],
-        ]
-    )
-
-
-def subs_list(subs: List[Dict[str, Any]]) -> InlineKeyboardMarkup:
-    rows = [
-        [
-            InlineKeyboardButton(
-                text=f"🗑 {(sub.get('title') or sub.get('chat_id'))}"[:60],
-                callback_data=f"sub:del:{sub['chat_id']}",
-            )
-        ]
-        for sub in subs
-    ]
-    rows.append([InlineKeyboardButton(text="🧹 Clear All", callback_data="sub:clear")])
-    rows.append([InlineKeyboardButton(text="« Back", callback_data="adm:home")])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
-
-
-def strings_page(entries: List[Dict[str, Any]], page: int, total_pages: int) -> InlineKeyboardMarkup:
+    items = available()
+    start = page * per_page
+    slice_ = items[start:start + per_page]
     rows: List[List[InlineKeyboardButton]] = []
-    for entry in entries:
-        name = entry.get("label") or str(entry.get("user_id"))
-        rows.append([InlineKeyboardButton(text=name[:60], callback_data=f"as:{page}:{entry['user_id']}")])
+    for code in slice_:
+        mark = "✅ " if code == current else ""
+        rows.append([_btn(f"{mark}{native_name(code)}", f"lang:set:{code}")])
 
     nav: List[InlineKeyboardButton] = []
     if page > 0:
-        nav.append(InlineKeyboardButton(text="« Prev", callback_data=f"as:{page - 1}"))
-    nav.append(InlineKeyboardButton(text=f"{page + 1}/{total_pages}", callback_data="as:noop"))
-    if page + 1 < total_pages:
-        nav.append(InlineKeyboardButton(text="Next »", callback_data=f"as:{page + 1}"))
-    if nav:
-        rows.append(nav)
+        nav.append(_btn("«", f"lang:{page - 1}"))
+    nav.append(_btn(f"{page + 1}/{(len(items) + per_page - 1) // per_page}", "lang:noop"))
+    if start + per_page < len(items):
+        nav.append(_btn("»", f"lang:{page + 1}"))
+    rows.append(nav)
+    rows.append([_btn(t("btn_back", lang), "menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def user_detail(user_id: int, page: int) -> InlineKeyboardMarkup:
+def confirm(action: str, payload: str, lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="🗑 Delete User", callback_data=f"usr:del:{user_id}")],
-            [InlineKeyboardButton(text="« Back", callback_data=f"as:{page}")],
+            [_btn(t("btn_confirm", lang), f"cfm:{action}:{payload}")],
+            [_btn(t("btn_cancel", lang), "menu:home")],
+        ]
+    )
+
+
+def my_sessions(items: List[Dict[str, Any]], lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    rows: List[List[InlineKeyboardButton]] = []
+    for item in items:
+        label = f"{item['label']} · {item['type']}"
+        rows.append([_btn(label[:58], f"myv:{item['id']}")])
+    rows.append([_btn(t("btn_back", lang), "menu:home")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def my_session_detail(session_id: str, lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn(t("btn_download", lang), f"dl:{session_id}")],
+            [_btn(t("btn_revoke", lang), f"myr:{session_id}")],
+            [_btn(t("btn_back", lang), "my:0")],
         ]
     )
