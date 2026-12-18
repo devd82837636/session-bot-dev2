@@ -110,7 +110,7 @@ def langs(current: str, page: int = 0, per_page: int = 5) -> InlineKeyboardMarku
     if start + per_page < len(items):
         nav.append(_btn("»", f"lang:{page + 1}"))
     rows.append(nav)
-    rows.append([_btn(t("btn_back", lang), "menu:home")])
+    rows.append([_btn(t("btn_back", current), "menu:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
