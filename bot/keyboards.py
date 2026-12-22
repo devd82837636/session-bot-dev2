@@ -125,6 +125,15 @@ def confirm(action: str, payload: str, lang: str) -> InlineKeyboardMarkup:
     )
 
 
+def confirm_kb(action: str, payload: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn("✅ Confirm", f"cfm:{action}:{payload}")],
+            [_btn("✖️ Cancel", "adm:home")],
+        ]
+    )
+
+
 def my_sessions(items: List[Dict[str, Any]], lang: str) -> InlineKeyboardMarkup:
     from .i18n import t
 
@@ -146,6 +155,21 @@ def my_session_detail(session_id: str, lang: str) -> InlineKeyboardMarkup:
             [_btn(t("btn_back", lang), "my:0")],
         ]
     )
+
+
+def tool_types(prefix: str, lang: str) -> InlineKeyboardMarkup:
+    from .i18n import t
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [_btn("Telethon", f"{prefix}:telethon")],
+            [_btn("Pyrogram v2", f"{prefix}:pyrogram2")],
+            [_btn("Pyrogram v1", f"{prefix}:pyrogram1")],
+            [_btn(t("btn_cancel", lang), "gen:cancel")],
+        ]
+    )
+
+
 def admin_panel() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
