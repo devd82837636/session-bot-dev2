@@ -62,5 +62,21 @@
   "confirm_delete": "🗑 Ye session delete karein?",
   "referral": "🎁 <b>Referral</b>\n\nTumhara link:\n<code>{link}</code>\n\nReferrals: <b>{count}</b>\n\n🎉 Gift jaldi announce hoga — jitne zyada referral, utna bada gift!",
   "lang_header": "<b>🌐 Language</b>\n\nBhasha chuno.",
-  "lang_saved": "✅ Language set: {lang_name}"
+  "lang_saved": "✅ Language set: {lang_name}",
+  "rate_limited": "⏳ Thoda ruk, 20 sec baad.",
+  "check_ask_type": "<b>Session check</b>\n\nFormat chuno:",
+  "check_ask_string": "String paste karo.",
+  "check_ask_api_id": "api_id bhejo.",
+  "check_ask_api_hash": "api_hash bhejo.",
+  "check_running": "🔍 Check kar raha hu...",
+  "check_bad": "❌ String chhoti hai.",
+  "check_valid": "✅ <b>Valid hai</b>\n\n{account}\nid: <code>{user_id}</code>\ndc: <code>{dc_id}</code>",
+  "check_invalid": "❌ Invalid ya expire.",
+  "convert_ask_string": "String paste karo.",
+  "convert_ask_target": "Kis format me?",
+  "convert_bad": "❌ Padh nahi paya.",
+  "convert_done": "✅ <b>{target}</b>\n\n<code>{session}</code>",
+  "support_ask": "<code>/support problem</code>",
+  "support_sent": "✅ Bhej diya.",
+  "support_reply": "📩 <b>Admin reply</b>"
 }
