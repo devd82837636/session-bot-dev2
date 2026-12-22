@@ -62,5 +62,21 @@
   "confirm_delete": "🗑 Delete this session?",
   "referral": "🎁 <b>Referral program</b>\n\nYour link:\n<code>{link}</code>\n\nReferrals: <b>{count}</b>\n\n🎉 Gifts will be announced very soon — the more referrals, the bigger the gift!",
   "lang_header": "<b>🌐 Language</b>\n\nChoose your language.",
-  "lang_saved": "✅ Language set: {lang_name}"
+  "lang_saved": "✅ Language set: {lang_name}",
+  "rate_limited": "⏳ Slow down, try again in 20 seconds.",
+  "check_ask_type": "<b>Session check</b>\n\nChoose the format:",
+  "check_ask_string": "Paste the session string.",
+  "check_ask_api_id": "Send the api_id.",
+  "check_ask_api_hash": "Send the api_hash.",
+  "check_running": "🔍 Checking...",
+  "check_bad": "❌ That string looks too short.",
+  "check_valid": "✅ <b>Session is valid</b>\n\naccount: {account}\nid: <code>{user_id}</code>\ndc: <code>{dc_id}</code>\nformat: <code>{kind}</code>",
+  "check_invalid": "❌ Session is invalid or expired.",
+  "convert_ask_string": "Paste the session string you want to convert.",
+  "convert_ask_target": "Which format should it be converted to?",
+  "convert_bad": "❌ Could not read that string. Paste the full string.",
+  "convert_done": "✅ <b>{target} format</b>\n\n<code>{session}</code>",
+  "support_ask": "Write your message: <code>/support your problem</code>",
+  "support_sent": "✅ Sent, an admin will reply.",
+  "support_reply": "📩 <b>Admin reply</b>"
 }
