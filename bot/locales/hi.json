@@ -62,5 +62,21 @@
   "confirm_delete": "🗑 यह session हटाएँ?",
   "referral": "🎁 <b>Referral program</b>\n\nआपका link:\n<code>{link}</code>\n\nReferrals: <b>{count}</b>\n\n🎉 Gift बहुत जल्दी announce होगा — जितने ज़्यादा referral, उतना बड़ा gift!",
   "lang_header": "<b>🌐 भाषा</b>\n\nअपनी भाषा चुनिए।",
-  "lang_saved": "✅ भाषा सेट: {lang_name}"
+  "lang_saved": "✅ भाषा सेट: {lang_name}",
+  "rate_limited": "⏳ थोड़ा रुकिए, 20 सेकंड बाद।",
+  "check_ask_type": "<b>Session जाँच</b>\n\nFormat चुनिए:",
+  "check_ask_string": "Session string paste कीजिए।",
+  "check_ask_api_id": "api_id भेजिए।",
+  "check_ask_api_hash": "api_hash भेजिए।",
+  "check_running": "🔍 जाँच रहा हूँ...",
+  "check_bad": "❌ String छोटी लग रही है।",
+  "check_valid": "✅ <b>Session valid है</b>\n\naccount: {account}\nid: <code>{user_id}</code>\ndc: <code>{dc_id}</code>\nformat: <code>{kind}</code>",
+  "check_invalid": "❌ Session invalid या expire।",
+  "convert_ask_string": "जो string convert करनी है वह paste कीजिए।",
+  "convert_ask_target": "किस format में convert करना है?",
+  "convert_bad": "❌ String पढ़ नहीं पाया।",
+  "convert_done": "✅ <b>{target}</b>\n\n<code>{session}</code>",
+  "support_ask": "<code>/support अपनी समस्या</code>",
+  "support_sent": "✅ भेज दिया।",
+  "support_reply": "📩 <b>Admin reply</b>"
 }
