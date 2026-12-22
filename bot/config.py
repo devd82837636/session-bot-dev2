@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 
 
 def _parse_ids(raw: str) -> List[int]:
@@ -46,6 +46,7 @@ class Config:
     webhook_secret: str = (os.getenv("WEBHOOK_SECRET") or "change-me-secret").strip()
     default_lang: str = (os.getenv("DEFAULT_LANG") or "en").strip()
     log_level: str = (os.getenv("LOG_LEVEL") or "INFO").strip().upper()
+    sentry_dsn: str = (os.getenv("SENTRY_DSN") or "").strip()
 
     @property
     def primary_admin(self) -> int:
