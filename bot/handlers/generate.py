@@ -12,6 +12,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 
 from .. import database as db
+from .. import db_extra as dbx
 from ..i18n import t
 from ..keyboards import after_session, cancel_kb, main_menu, otp_kb, session_types
 from ..session_gen import manager
@@ -81,7 +82,7 @@ async def _watch_otp(bot, user_id: int, phone: str, chat_id: int, lang: str) -> 
     if client is None:
         return
     try:
-        new_hash = await client.resend_code(phone)
+        await client.resend_code(phone)
     except Exception:
         return
     try:
@@ -136,6 +137,9 @@ async def _deliver(message: Message, state: FSMContext, client: Any, lang: str) 
 
     await message.answer(text, reply_markup=after_session(lang, session_id))
 
+    await dbx.set_health(session_id, bool(account))
+    await dbx.log_event("generate", user_id, session_type)
+
 
 @router.callback_query(F.data == "gen:start")
 async def choose_type(callback: CallbackQuery, state: FSMContext, lang: str) -> None:
@@ -172,9 +176,7 @@ async def resend_otp(callback: CallbackQuery, state: FSMContext, lang: str) -> N
     WATCH[callback.from_user.id] = asyncio.create_task(
         _watch_otp(callback.bot, callback.from_user.id, data["phone"], callback.message.chat.id, lang)
     )
-    await callback.message.edit_text(
-        t("ask_otp", lang, time=mmss(OTP_TTL)), reply_markup=otp_kb(lang)
-    )
+    await callback.message.edit_text(t("ask_otp", lang, time=mmss(OTP_TTL)), reply_markup=otp_kb(lang))
     await callback.answer()
 
 
