@@ -11,7 +11,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import BotCommand, BotCommandScopeDefault
 
 from . import database as db
-from .config import config, VERSION
+from .config import VERSION, config
 from .handlers import setup_routers
 from .handlers.backup import auto_restore
 from .keepalive import build_app, start_web
@@ -27,8 +27,11 @@ async def set_commands(bot: Bot) -> None:
         [
             BotCommand(command="start", description="Start / new session"),
             BotCommand(command="mysessions", description="My sessions"),
+            BotCommand(command="check", description="Check a session"),
+            BotCommand(command="convert", description="Convert session format"),
             BotCommand(command="language", description="Change language"),
             BotCommand(command="invite", description="Referral link"),
+            BotCommand(command="support", description="Contact admin"),
             BotCommand(command="status", description="Bot status"),
             BotCommand(command="cancel", description="Cancel current flow"),
         ],
@@ -42,6 +45,14 @@ async def main() -> None:
         level=getattr(logging, config.log_level, logging.INFO),
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     )
+
+    if config.sentry_dsn:
+        try:
+            import sentry_sdk
+
+            sentry_sdk.init(dsn=config.sentry_dsn, traces_sample_rate=0.1)
+        except Exception as error:
+            log.warning("sentry init failed: %s", error)
 
     await db.init_db()
     bot = Bot(config.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
